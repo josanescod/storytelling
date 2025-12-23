@@ -1,0 +1,878 @@
+---
+title: "Visual analytics of hotel bookings data"
+author: "Julià Minguillón"
+date: "April 2025"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+NOTE: this tutorial uses R + RStudio + some R packages to show the potential
+of using data visualization for inspecting and analyzing a data set. We strongly
+recommend you to explore the following links:
+
+1) RStudio: https://posit.co/downloads/
+2) ggplot2: https://ggplot2.tidyverse.org/
+3) extensions: https://exts.ggplot2.tidyverse.org/gallery/
+4) ggmosaic: this package has been removed from CRAN, it is necessary to install
+and older version:
+
+Download and install RTools from "https://cran.rstudio.com/bin/windows/Rtools/rtools45/rtools.html"
+
+Download ggmosaic running install.packages( "ggmosaic", repos = c("https://haleyjeppson.r-universe.dev", "https://cloud.r-project.org")))
+
+## Load packages
+
+```{r packages}
+library("ggmosaic")
+library("ggplot2")
+library("fitdistrplus")
+library("MASS")
+library("survival")
+library("ggstatsplot")
+library("tidyverse")
+```
+
+## Data loading and dimensions (N x M)
+
+We read the dataset in CSV format, with 119,390 rows y 32 columns:
+
+```{r load data}
+x=read.csv("hotel_bookings.csv", stringsAsFactors = T)
+dim(x)
+```
+## Data cleansing
+
+First, we'll inspect the data using the summary() function included in R.  You 
+can find an explanation of each variable in the article that describes this 
+dataset in detail, although the variable names are pretty much self-explanatory:
+
+```{r summary, echo=FALSE}
+summary(x)
+```
+
+# Numerical variables
+
+Some unexpected (outliers?) values for several variables can be observed.
+For instance:
+
+1) A maximum of 55 in 'adults'
+2) A maximum of 10 in 'children' (including also missing values)
+3) A maximum of 10 in 'babies'
+4) Negative values in the average daily rate ('adr') or or very high
+
+Let's visualize the histogram of the variable 'adults', with at least 55 
+breaks in the histogram, using the function hist() in R:
+
+```{r hist_adults}
+hist(x$adults,breaks=55)
+```
+
+It can be observed that the histogram shows no bars around the value 55, 
+given that this is a very large set and probably it's only one or a few cases. 
+In these cases, to analyze the extreme values of a variable, the values of the 
+variable in question can be represented graphically as follows, ordering and 
+plotting the data (if they are numerical, as in this case):
+
+```{r plot_adults}
+plot(sort(x$adults))
+grid()
+```
+The 'Index' represents the position of the element once it's sorted, but we're 
+more interested in the Y axis, as we can see that some elements have values 
+of 10 or higher. Since this is an integer variable with a limited set of 
+possible values, we can use table() to visualize them:
+
+```{r table_adults}
+table(x$adults)
+```
+As you can see, there's one reservation for 10 adults, two for 20 adults, 
+and so on, up to one for 55 adults! Without going into further detail, we'll 
+remove all rows with reservations for 10 or more adults:
+
+```{r clean_adults}
+x=x[x$adults<10,]
+```
+
+EXERCISE: Repeat this process with variables 'children' and 'babies'. Try also
+to change the threshold to less than 5 instead of 10. 
+```{r hist_children}
+hist(x$children,breaks=10)
+``` 
+```{r plot_children}
+plot(sort(x$children))
+grid()
+```
+```{r table_children}
+table(x$children)
+``` 
+```{r clean_children}
+x = x[x$children<5, ]
+```
+```{r hist_babies}
+hist(x$babies,breaks=10)
+```
+```{r plot_babies}
+plot(sort(x$babies))
+grid()
+```
+```{r table_babies}
+table(x$babies)
+```
+```{r clean_babies}
+x = x[x$babies<5, ]
+```
+The histogram of the 'adr' variable (average daily rate) presents the same 
+problem as the 'adults' variable, so we will simply create a graph with the 
+ordered values again:
+```{r plot_adr}
+plot(sort(x$adr))
+grid()
+```
+In this case, we observe that only one value is significantly higher than the 
+rest. We consider it an outlier and eliminate it, as well as the negative 
+values which have no a clear explanation, although we keep the 0 values:
+
+```{r clean_adr}
+x=x[x$adr>=0 & x$adr<1000,]
+```
+
+The histogram now provides us with some relevant information. We draw it using
+the ggplot2 package, which offers many more options than hist():
+
+```{r hist_adr}
+ggplot(data=x, aes(x=adr)) + 
+  geom_histogram(bins=55, colour="black", fill = "lightgray") +
+  labs(
+    title = "Distribution of Average Daily Rate",
+    x = "Average Daily Rate (€)",
+    y = "Frequency"
+  ) +
+  theme_light()
+```
+EXERCISE: improve the graph to make axis, title, etc. more adequate.
+
+We can see that there is a set of approximately 2,000 zero values, which could
+be analyzed separately, for example. There are R packages that help us estimate
+this distribution and the parameters that determine it visually, such as the 
+fitdistrplus package, which provides the descdist() function (caution, slow!):
+
+```{r descdist}
+require(fitdistrplus)
+# check and clean dataset
+sum(is.na(x$adr)) # NA values?
+sum(is.infinite(x$adr)) # Infinite or -Infinite?
+# clean
+x=x[is.finite(x$adr),]
+descdist(x$adr,boot=1000)
+```
+As you can see, the real data (observations, a colored dot) and the simulated
+data (in other color) approximate what a lognormal distribution might look like. 
+However, to experiment with the cleanest possible data set, we will:
+
+1) remove 0-day stays
+2) remove 0-cost stays
+3) remove stays with no guests
+4) replace the NAs in the children variable with 0
+
+```{r data_cleansing}
+x[is.na(x$children),'children']=0
+x=x[x$adr>0 & 
+    (x$stays_in_week_nights+x$stays_in_weekend_nights)>0 & 
+    (x$adults+x$children+x$babies)>0 & 
+    !is.na(x$children),]
+```
+
+## Categorical variables
+
+For categorical variables, the summary() function gives us a first idea of the
+possible values each can take. For example, in the original set (before removing
+outliers), there are 79,330 reservations at a city hotel (Lisbon) and 40,060 at
+a resort (Algarve). We can ask ourselves whether the cost distribution is the
+same for both groups, either by using the appropriate statistical test or simply
+by comparing histograms, in this case using the ggplot2 package, which is much
+more powerful for creating all kinds of graphs:
+
+```{r hist_adr_tipo}
+# require(ggplot2)
+ggplot(data=x, aes(x=adr, fill=hotel)) + 
+  geom_histogram(bins=50, colour="black") +
+  theme_light()
+```
+It can be seen that the most common prices in Lisbon (city hotels) are slightly
+to the right of the most common prices in the Algarve (resort hotels), although
+the highest prices in Lisbon decrease more rapidly than in the Algarve. By using
+a violin plot, we can see more detail, especially if we also show the typical
+quartiles of a box plot:
+
+```{r violin_adr_tipo}
+ggplot(data=x, aes(x=hotel, y=adr, fill=hotel)) + 
+  geom_violin() + geom_boxplot(width=.1, outliers = F) +
+  coord_flip() + 
+  theme_light()
+```
+There is an R package called ggstatsplot that has specific functions for each
+type of graph, including appropriate statistical tests to determine if there
+are differences between groups:
+
+```{r ggstatsplot}
+# require(ggstatsplot)
+ggbetweenstats(data=x, x=hotel, y=adr)
+```
+Another interesting variable is the hotel guests' origin ('country'). The
+problem is that this variable has many different values (178), so we should
+focus on the countries with the most tourists, also showing whether they choose
+a city hotel or a resort:
+
+```{r country}
+# require(tidyverse)
+# countries with at least 100 bookings
+xx = x %>% group_by(country) %>% mutate(pais=n()) %>% filter(pais>=100)
+xx$country=factor(xx$country)
+ggplot(data=xx, aes(x=reorder(country, -pais))) + 
+  geom_bar(stat="count", aes(fill=hotel)) +
+  theme_light() + 
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1)) 
+```
+Obviously, Portugal (PRT) ranks first, followed by neighboring countries such
+as Great Britain, France, and Spain. Visitors from Great Britain and Ireland
+are most likely to choose a resort, while those from France, Germany, and Italy
+primarily visit Lisbon.
+
+EXERCISE: Are there differences between residents of Portugal and the rest? Yes, the portuguese citizens cancel more
+reservations than other residents.
+
+Another interesting variable is 'is_canceled', which indicates whether a 
+reservation was canceled or not (37.0% of the time). We can observe the 
+relationship between two categorical variables using a mosaic chart:
+
+```{r mosaic_hotel_is_canceled}
+# require(ggmosaic)
+x$is_canceled=as.factor(x$is_canceled)
+ggplot(data=x) + 
+  geom_mosaic(aes(x=product(is_canceled, hotel), fill=hotel)) +
+  theme_light() 
+```
+It can be seen that the cancellation rate (denoted by 1 on the Y-axis) at a 
+resort is lower than that of a hotel in Lisbon. On the X-axis, the relative
+size of each column also corresponds to the proportion of each hotel type. 
+It is important not to consider the Y-axis labels (0/1) as the actual numerical
+cancellation rate, as this can be misleading.
+
+```{r comparative_Portugal_residents_and_the_rest}
+x$origin = ifelse(x$country == "PRT", "Portugal", "International")
+table(x$origin,x$is_canceled)
+
+# mosaic chart
+ggplot(data=x) + 
+  geom_mosaic(aes(x=product(is_canceled, origin), fill=origin)) +
+  scale_fill_manual(
+    values = c(
+      "International" = "orange",
+      "Portugal" = "lightgreen"
+    )
+  ) +
+  theme_light()
+```
+
+```{r}
+# comparative in %
+tab <- table(x$origin, x$is_canceled)
+cancel_rate <- tab[, "1"] / rowSums(tab)
+cancel_rate * 100
+```
+EXERCISE: which other type of graph could be used to represent this data? Some options include a stacked bar chart or a regular bar chart.
+
+```{r stacked_bar_chart} 
+ggplot(x, aes(x = origin, fill = is_canceled)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_manual(
+    values = c("0" = "lightgray", "1" = "tomato"),
+    labels = c("Not canceled", "Canceled")
+  ) +
+  labs(
+    title = "Proportion of cancellations by origin",
+    x = "Origin",
+    y = "Percentage of bookings",
+    fill = "Reservation status"
+  ) +
+  theme_light()
+```
+```{r regular_bar_chart}
+tab <- table(x$origin, x$is_canceled)
+
+df_cancel_counts <- data.frame(
+  origin = rownames(tab),
+  cancellations = tab[, "1"]
+)
+
+ggplot(df_cancel_counts, aes(x = origin, y = cancellations, fill = origin)) +
+  geom_col(width = 0.6) +
+  scale_fill_manual(
+    values = c(
+      "International" = "orange",
+      "Portugal" = "lightgreen"
+    )
+  ) +
+  labs(
+    title = "Number of canceled bookings by origin",
+    x = "Origin",
+    y = "Number of cancellations"
+  ) +
+  theme_light() +
+  theme(legend.position = "none")
+
+```
+In the case of cancellation by country for the countries with more tourists:
+
+```{r mosaic_country_is_canceled}
+# at least 1000 bookings
+xx = x %>% group_by(country) %>% mutate(pais=n()) %>% filter(pais>=1000)
+xx$country=factor(xx$country)
+ggplot(data=xx) + 
+  geom_mosaic(aes(x=product(is_canceled, country), fill=country)) +
+  theme_light() +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1)) 
+```
+It can be seen that the cancellation rate is much higher for local tourists 
+(from Portugal, PRT), while it is much lower for the rest of the countries.
+However, this graph is not easy to read; in this case, there is no order of 
+either the countries or the percentage of cancellations.
+
+EXERCISE: Improve the previous graph to make it more understandable and 
+consider whether it is possible to visualize the relationships between three
+or more categorical variables.
+
+```{r alternativa_graph}
+# Calculate cancellation rate by country
+tab <- table(xx$country, xx$is_canceled)
+cancel_rate <- tab[, "1"] / rowSums(tab)
+# Reorder factor by cancellation rate
+xx$country <- factor(xx$country, levels = names(sort(cancel_rate, decreasing = TRUE)))
+# Use a bar chart
+ggplot(xx, aes(x=country, fill=is_canceled)) +
+  geom_bar(position="fill") + # muestra proporciones
+  scale_y_continuous(labels=scales::percent) +
+  scale_fill_manual(values=c("0"="lightgray","1"="tomato"),
+                    labels=c("Not canceled","Canceled")) +
+  labs(title="Cancellation rate by country (≥1000 bookings)",
+       x="Country",
+       y="Percentage of bookings",
+       fill="Reservation status") +
+  theme_light() +
+  theme(axis.text.x = element_text(angle=90, vjust=0.5, hjust=1))
+```
+```{r hotel_type_country_cancelation}
+# graph visualize the relationships between three or more categorical variables.
+ggplot(xx, aes(x=is_canceled, fill=is_canceled)) +
+  geom_bar() +
+  facet_grid(hotel ~ country, scales="free_y") +
+  scale_fill_manual(values=c("0"="lightgray","1"="tomato")) +
+  labs(title="Cancellation by country and hotel type",
+       x="Reservation status", y="Number of bookings") +
+  theme_light() +
+  theme(axis.text.x = element_text(angle=45, hjust=1),
+        axis.text.y = element_text(size=7))
+
+```
+
+Finally, let's analyze the behavior of reservations relative to the arrival
+date. First, using the R lubridate package (a marvel for manipulating date and
+time data), we'll create a 'day' variable to determine the day of the week the
+hotel was checked in and analyze how many reservations there were each day:
+
+```{r day}
+# require(lubridate)
+x$day=as_date(paste0(x$arrival_date_year,'-',x$arrival_date_month,'-',x$arrival_date_day_of_month))
+ggplot(data=x,aes(x=day,group=arrival_date_year,color=as.factor(arrival_date_year))) + 
+  geom_bar() + scale_color_manual(values=c("2015"="red","2016"="green","2017"="blue")) + 
+  theme_light() + 
+  theme(legend.position='none') 
+```
+EXERCISE: Improve and split the above graph by hotel type or country of origin.
+
+```{r hotel_type}
+ggplot(x, aes(x=day, fill=hotel)) +
+  geom_bar() +
+  scale_fill_manual(values=c("City Hotel"="lightblue", "Resort Hotel"="salmon")) +
+  labs(title="Daily bookings by hotel type",
+       x="Date", y="Number of bookings", fill="Hotel Type") +
+  theme_light() +
+  facet_wrap(~hotel, ncol=1) +   # one panel per hotel type
+  theme(axis.text.x = element_text(angle=45, hjust=1))
+```
+```{r country_country_of_origin}
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+
+# Calculate the 5 countries with the most reservations
+top_countries <- xx %>%
+  group_by(country) %>%
+  summarise(total_bookings = n()) %>%
+  arrange(desc(total_bookings)) %>%
+  slice_head(n = 5) %>%
+  pull(country)
+
+# Filter only those countries
+xx_top <- xx %>% filter(country %in% top_countries)
+
+xx_top$day <- as_date(paste0(xx_top$arrival_date_year, "-",
+                             xx_top$arrival_date_month, "-",
+                             xx_top$arrival_date_day_of_month))
+
+
+ggplot(xx_top, aes(x=day, fill=hotel)) +
+  geom_bar() +
+  facet_grid(hotel ~ country, scales="free_y") +
+  scale_fill_manual(values=c("City Hotel"="lightblue", "Resort Hotel"="salmon")) +
+  scale_x_date(date_breaks = "6 months", date_labels = "%Y-%m") +  # ticks cada 6 meses
+  labs(title="Daily bookings by hotel type and top 5 countries",
+       x="Date", y="Number of bookings", fill="Hotel Type") +
+  theme_light() +
+  theme(axis.text.x = element_text(angle=45, hjust=1),
+        axis.text.y = element_text(size=7))
+
+```
+
+
+As described in the article, the data covers the period from July 1, 2015, to
+August 31, 2017. Some peaks can be observed that might be interesting to explain
+(what happened those days, i.e. 2015-12-05?). You can check Google Trends to
+get some insights:
+
+https://trends.google.es/trends/explore?date=2015-01-01%202017-12-31&q=lisboa,algarve&hl=es
+
+```{r max_dia}
+max(table(x$dia))
+which.max(table(x$dia))
+```
+On December 5, 2015, the groundbreaking ceremony for the Lisbon Temple of The Church of Jesus Christ of Latter-day Saints took place, a significant event that attracted visitors and generated a peak in hotel bookings in the Parque das Nações area.
+
+```{r}
+# Filter data around 2015-12-05 (±15 days for context)
+fecha_inicio <- as.Date("2015-11-20")
+fecha_fin <- as.Date("2015-12-20")
+x_filtrado <- x %>% filter(day >= fecha_inicio & day <= fecha_fin)
+
+# Bar chart: bookings per day, separated by hotel type
+ggplot(data = x_filtrado, aes(x = day, fill = hotel)) + 
+  geom_bar() +
+  scale_fill_manual(values = c("City Hotel" = "lightblue", "Resort Hotel" = "salmon")) +
+  labs(
+    title = "Hotel bookings around December 5, 2015",
+    subtitle = "Notable peak at City Hotel (Lisbon) coincides with religious event",
+    x = "Arrival date",
+    y = "Reservation number",
+    fill = "Hotel type"
+  ) +
+  theme_light() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  scale_x_date(date_breaks = "3 days", date_labels = "%Y-%m-%d")
+
+# Confirm the exact maximum
+maximum_day <- names(which.max(table(x$day)))
+cat("Day with the most bookings:", maximum_day, "\n")
+cat("Number of reservations:", max(table(x$day))[which.max(table(x$day))], "\n")
+
+# Reservations specifically on 2015-12-05 by hotel type
+x %>% 
+  filter(day == as.Date("2015-12-05")) %>%
+  count(hotel, sort = TRUE)
+```
+
+With the computed day 'dia', along with the variables 'stays_in_week' and 
+'weekend_nights', we can try to manually categorize the trip type according
+to the following criteria (this is arbitrary, clearly improvable):
+
+1) if 'stays_in_weekend_nights' is zero => work trip
+2) if 'stays_in_week_nights' is zero or one and in this case the entry is on
+   Friday => weekend
+3) if 'stays_in_week_nights' is five and 'stays_in_weekend_nights' is three 
+  (that is, from Saturday or Sunday to Saturday or Sunday) 
+   => week holiday package
+4) if 'stays_in_weekend_nights' is one or two and 'stays_in_week_days' is five
+   or less => work + rest
+5) the rest of combinations => holidays
+
+```{r tipo_visita}
+# require(lubridate)
+x$tipo=ifelse(x$stays_in_weekend_nights==0, "work",
+       ifelse(x$stays_in_week_nights==0, "weekend",
+       ifelse(x$stays_in_week_nights==1 & wday(x$dia)==6, "weekend",
+       ifelse(x$stays_in_week_nights==5 & 
+              (x$stays_in_weekend_nights==3 |
+               x$stays_in_weekend_nights==4), "package",
+       ifelse(x$stays_in_week_nights<=5 & 
+              x$stays_in_weekend_nights<3, "work+rest",
+       "rest")))))
+```
+
+One way to refine this classification would be to look at the number of adults,
+children, and infants to decide whether it is a business traveler or a family.
+The possibilities are endless: you can enrich the dataset with geographic data
+(distance between countries), demographic data, economic data (per capita
+income), weather data (in both Portugal and the country of origin), etc. 
+
+```{r refined_classification}
+# Check day
+x$day <- as_date(paste0(x$arrival_date_year,'-',x$arrival_date_month,'-',x$arrival_date_day_of_month))
+
+# Refine trip type considering adults and children
+x <- x %>%
+  mutate(
+    tipo_refined = case_when(
+      stays_in_weekend_nights == 0 & (adults + children + babies) <= 2 ~ "work",        # individual/couple business trip
+      stays_in_weekend_nights == 0 & (adults + children + babies) > 2 ~ "family_work", # family business trip
+      stays_in_week_nights == 0 | (stays_in_week_nights == 1 & wday(day) == 6) ~ "weekend",
+      stays_in_week_nights == 5 & stays_in_weekend_nights %in% c(3,4) ~ "package",
+      stays_in_week_nights <= 5 & stays_in_weekend_nights %in% c(1,2) & (children + babies) > 0 ~ "work+rest_family",
+      stays_in_week_nights <= 5 & stays_in_weekend_nights %in% c(1,2) ~ "work+rest",
+      TRUE ~ "rest"
+    )
+  )
+
+``` 
+```{r example_refined_type}
+ggplot(x, aes(x=tipo_refined, fill=tipo_refined)) +
+  geom_bar() +
+  labs(title="Number of bookings by refined trip type",
+       x="Type of trip", y="Number of reservations", fill="Tipo") +
+  theme_light() +
+  theme(axis.text.x = element_text(angle=45, hjust=1))
+```
+
+EXERCISE: You must explore such enriched dataset and, in this process of 
+exploration, decide what story you want to tell about it. Some ideas:
+
+1) do tourists from different countries travel in different dates?
+```{r}
+# 5 countries
+top_countries <- x %>%
+  group_by(country) %>%
+  summarise(total_bookings = n()) %>%
+  arrange(desc(total_bookings)) %>%
+  slice_head(n = 5) %>%
+  pull(country)
+x_top <- x %>% filter(country %in% top_countries)
+
+# bookings by day and date
+bookings_per_day <- x_top %>%
+  group_by(country, day) %>%
+  summarise(reservations = n()) %>%
+  ungroup()
+
+# visualization
+ggplot(bookings_per_day, aes(x=day, y=reservations, color=country)) +
+  geom_line() +
+  labs(title="Daily bookings by country (Top 5)",
+       x="Date", y="Number of reservations", color="Country") +
+  scale_x_date(date_breaks = "6 months", date_labels = "%Y-%m") +
+  theme_light() +
+  theme(axis.text.x = element_text(angle=45, hjust=1))
+```
+2) differences in cancellations among groups (countries, type of stay, ...)
+```{r}
+x$is_canceled <- as.factor(x$is_canceled)
+
+top_countries <- x %>%
+  group_by(country) %>%
+  summarise(total_bookings = n()) %>%
+  arrange(desc(total_bookings)) %>%
+  slice_head(n = 10) %>%
+  pull(country)
+
+x_top <- x %>% filter(country %in% top_countries)
+
+cancel_summary <- x_top %>%
+  group_by(country, tipo_refined) %>%
+  summarise(
+    total_bookings = n(),
+    canceled_bookings = sum(is_canceled == "1"),
+    cancel_rate = canceled_bookings / total_bookings
+  ) %>%
+  ungroup()
+
+ggplot(x_top, aes(x=tipo_refined, fill=is_canceled)) +
+  geom_bar(position="fill") +  # relative position (proportion)
+  facet_wrap(~country) +
+  scale_fill_manual(values=c("0"="lightgreen", "1"="tomato")) +
+  labs(title="Proportion of cancellations by trip type and country",
+       x="Type of trip", y="Proportion", fill="Canceled") +
+  theme_light() +
+  theme(axis.text.x = element_text(angle=45, hjust=1))
+```
+3) relationship between type of stay 'tipo' and cost 'adr'
+```{r}
+ggplot(x, aes(x=tipo_refined, y=adr, fill=tipo_refined)) +
+  geom_boxplot(outlier.colour="red", outlier.shape=1) +
+  labs(title="ADR distribution according to type of journey",
+       x="Type of trip", y="Average Daily Rate (€)", fill="Type") +
+  theme_light() +
+  theme(axis.text.x = element_text(angle=45, hjust=1))
+
+```
+4) differences among groups with respect to hotel type (city / resort)
+```{r}
+# Top 10 countries
+top_countries <- x %>%
+  group_by(country) %>%
+  summarise(total_bookings = n()) %>%
+  arrange(desc(total_bookings)) %>%
+  slice_head(n = 10) %>%
+  pull(country)
+
+x_top <- x %>% filter(country %in% top_countries)
+
+# Count
+ggplot(x_top, aes(x=country, fill=hotel)) +
+  geom_bar(position="dodge") +
+  labs(title="Number of bookings by country and hotel type",
+       x="Country", y="Number of reservations", fill="Hotel") +
+  scale_fill_manual(values=c("City Hotel"="lightblue", "Resort Hotel"="salmon")) +
+  theme_light() +
+  theme(axis.text.x = element_text(angle=45, hjust=1))
+```
+```{r}
+ggplot(x, aes(x=tipo_refined, fill=tipo_refined)) +
+  geom_bar() +  # absolute number of reservations
+  facet_wrap(~hotel) +
+  labs(title="Distribution of trip types by hotel type (number of bookings)",
+       x="Type of trip", y="Number of reservations", fill="Type of trip") +
+  scale_fill_brewer(palette="Set2") +
+  theme_light() +
+  theme(axis.text.x = element_text(angle=45, hjust=1))
+```
+
+```{r}
+adr_summary <- x %>%
+  group_by(hotel) %>%
+  summarise(mean_adr = mean(adr, na.rm=TRUE),
+            median_adr = median(adr, na.rm=TRUE))
+
+ggplot(adr_summary, aes(x=hotel, y=mean_adr, fill=hotel)) +
+  geom_col() +
+  scale_fill_manual(values=c("City Hotel"="lightblue", "Resort Hotel"="salmon")) +
+  labs(title="Average ADR by hotel type",
+       x="Hotel type", y="Average Daily Rate (€)", fill="Hotel") +
+  theme_light()
+```
+
+```{r}
+ggplot(x, aes(x=hotel, fill=is_canceled)) +
+  geom_bar(position="fill") +
+  scale_fill_manual(values=c("0"="lightgreen", "1"="tomato")) +
+  labs(title="Proportion of cancellations by hotel type",
+       x="Hotel type", y="Proportion", fill="Canceled") +
+  theme_light()
+```
+NOTE: This is a good example of using ChatGPT or other generative AI to ask 
+interesting questions about the proposed dataset. The following paper describes
+the potential uses of generative AI in the different phases of creating a data
+visualization for storytelling:
+
+https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10891192
+
+```{r}
+# ============================================================================
+# EXPORTACIÓ DE DADES A JSON PER UTILITZAR AMB D3.JS
+# ============================================================================
+
+library(tidyverse)
+library(jsonlite)
+
+# VECTOR DE PAISOS PRINCIPALS
+top_countries <- c("PRT","GBR","FRA","ESP","DEU","ITA","IRL","BEL","NLD","USA")
+
+# ----------------------------------------------------------------------------
+# SANKEY DIAGRAM
+# ----------------------------------------------------------------------------
+
+# Pas 1: Origin -> Hotel
+sankey_origin_hotel <- x %>%
+  mutate(origin = ifelse(country == "PRT", "Portugal", "International")) %>%
+  group_by(origin, hotel) %>%
+  summarise(value = n(), .groups = "drop") %>%
+  rename(source = origin, target = hotel)
+
+# Pas 2: Hotel -> Status
+sankey_hotel_status <- x %>%
+  mutate(status = ifelse(is_canceled == "1", "Canceled", "Confirmed")) %>%
+  group_by(hotel, status) %>%
+  summarise(value = n(), .groups = "drop") %>%
+  rename(source = hotel, target = status)
+
+# Combinar fluxos
+sankey_links <- bind_rows(sankey_origin_hotel, sankey_hotel_status)
+
+# Nodes únics
+sankey_nodes <- data.frame(
+  name = unique(c(sankey_links$source, sankey_links$target))
+)
+
+# Objete JSON
+sankey_data <- list(
+  nodes = sankey_nodes,
+  links = sankey_links
+)
+
+write_json(sankey_data, "data_sankey_cancelacions.json", pretty = TRUE)
+cat("Sankey data exported: data_sankey_cancelacions.json\n")
+
+
+# ----------------------------------------------------------------------------
+# TREEMAP
+# ----------------------------------------------------------------------------
+
+treemap_data <- x %>%
+  mutate(
+    country = as.character(country),
+    status = ifelse(is_canceled == "1", "Canceled", "Confirmed"),
+    country_clean = ifelse(country %in% top_countries, country, "Others")
+  ) %>%
+  group_by(hotel, country_clean, status) %>%
+  summarise(
+    value = n(),
+    avg_adr = mean(adr, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  rename(country = country_clean)
+
+# Taxes de cancelació
+treemap_cancel_rates <- x %>%
+  mutate(
+    country = as.character(country),
+    country_clean = ifelse(country %in% top_countries, country, "Others")) %>%
+  group_by(hotel, country_clean) %>%
+  summarise(
+    cancel_rate = mean(is_canceled == "1") * 100,
+    .groups = "drop"
+  ) %>%
+  rename(country = country_clean)
+
+# Afegir taxes
+treemap_data <- treemap_data %>%
+  left_join(treemap_cancel_rates, by = c("hotel", "country"))
+
+write_json(treemap_data, "data_treemap_cancelacions.json", pretty = TRUE)
+cat("Treemap data exported: data_treemap_cancelacions.json\n")
+
+
+# ----------------------------------------------------------------------------
+# BUBBLE MATRIX
+# ----------------------------------------------------------------------------
+
+bubble_data <- x %>%
+  mutate(
+    country_clean = ifelse(country %in% top_countries, as.character(country), "Others"),
+    stay_total = stays_in_week_nights + stays_in_weekend_nights
+  ) %>%
+  group_by(country_clean, hotel) %>%
+  summarise(
+    bookings = n(),
+    canceled = sum(is_canceled == "1"),
+    cancel_rate = mean(is_canceled == "1") * 100,
+    total_revenue = sum(adr * stay_total, na.rm = TRUE),
+    avg_adr = mean(adr, na.rm = TRUE),
+    avg_stay = mean(stay_total, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  rename(country = country_clean) %>%
+  mutate(
+    country_name = case_when(
+      country == "PRT" ~ "Portugal",
+      country == "GBR" ~ "Great Britain",
+      country == "FRA" ~ "France",
+      country == "ESP" ~ "Spain",
+      country == "DEU" ~ "Germany",
+      country == "ITA" ~ "Italy",
+      country == "IRL" ~ "Ireland",
+      country == "BEL" ~ "Belgium",
+      country == "NLD" ~ "Netherlands",
+      country == "USA" ~ "United States",
+      TRUE ~ "Others"
+    )
+  )
+
+write_json(bubble_data, "data_bubble_cancelacions.json", pretty = TRUE)
+cat("Bubble data exported: data_bubble_cancelacions.json\n")
+
+
+# ----------------------------------------------------------------------------
+# SUNBURST
+# ----------------------------------------------------------------------------
+
+sunburst_data <- x %>%
+  mutate(
+    origin = ifelse(country == "PRT", "Portugal", "International"),
+    status = ifelse(is_canceled == "1", "Canceled", "Confirmed"),
+    month = if (inherits(day, "Date")) format(day, "%B") else NA,
+    country_clean = ifelse(country %in% top_countries[1:7], as.character(country), "Others")
+  ) %>%
+  group_by(origin, hotel, country_clean, status) %>%
+  summarise(
+    value = n(),
+    avg_adr = mean(adr, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  rename(country = country_clean) %>%
+  mutate(
+    country_name = case_when(
+      country == "PRT" ~ "Portugal",
+      country == "GBR" ~ "Great Britain",
+      country == "FRA" ~ "France",
+      country == "ESP" ~ "Spain",
+      country == "DEU" ~ "Germany",
+      country == "ITA" ~ "Italy",
+      country == "IRL" ~ "Ireland",
+      TRUE ~ "Others"
+    )
+  )
+
+write_json(sunburst_data, "data_sunburst_cancelacions.json", pretty = TRUE)
+cat("Sunburst data exported: data_sunburst_cancelacions.json\n")
+
+
+# ----------------------------------------------------------------------------
+# Indicadors clau
+# ----------------------------------------------------------------------------
+
+kpis <- list(
+  total_bookings = nrow(x),
+  total_canceled = sum(x$is_canceled == "1"),
+  cancel_rate_global = mean(x$is_canceled == "1") * 100,
+  cancel_rate_portugal = mean(x$is_canceled[x$country == "PRT"] == "1") * 100,
+  cancel_rate_international = mean(x$is_canceled[x$country != "PRT"] == "1") * 100,
+  cancel_rate_city = mean(x$is_canceled[x$hotel == "City Hotel"] == "1") * 100,
+  cancel_rate_resort = mean(x$is_canceled[x$hotel == "Resort Hotel"] == "1") * 100,
+  revenue_lost = sum(
+    x$adr[x$is_canceled == "1"] *
+      (x$stays_in_week_nights[x$is_canceled == "1"] +
+         x$stays_in_weekend_nights[x$is_canceled == "1"]),
+    na.rm = TRUE
+  )
+)
+
+write_json(kpis, "data_kpis.json", pretty = TRUE, auto_unbox = TRUE)
+cat("KPIs exported: data_kpis.json\n")
+
+
+# ----------------------------------------------------------------------------
+# RESUM
+# ----------------------------------------------------------------------------
+
+cat("\n=== SUMMARY ===\n")
+cat("1. data_sankey_cancelacions.json\n")
+cat("2. data_treemap_cancelacions.json\n")
+cat("3. data_bubble_cancelacions.json\n")
+cat("4. data_sunburst_cancelacions.json\n")
+cat("5. data_kpis.json\n")
+cat("\njson files saved.\n")
+
+
+```

@@ -1,0 +1,64 @@
+{
+  "nodes": [
+    {
+      "name": "International"
+    },
+    {
+      "name": "Portugal"
+    },
+    {
+      "name": "City Hotel"
+    },
+    {
+      "name": "Resort Hotel"
+    },
+    {
+      "name": "Canceled"
+    },
+    {
+      "name": "Confirmed"
+    }
+  ],
+  "links": [
+    {
+      "source": "International",
+      "target": "City Hotel",
+      "value": 48369
+    },
+    {
+      "source": "International",
+      "target": "Resort Hotel",
+      "value": 22429
+    },
+    {
+      "source": "Portugal",
+      "target": "City Hotel",
+      "value": 30954
+    },
+    {
+      "source": "Portugal",
+      "target": "Resort Hotel",
+      "value": 17616
+    },
+    {
+      "source": "City Hotel",
+      "target": "Canceled",
+      "value": 33097
+    },
+    {
+      "source": "City Hotel",
+      "target": "Confirmed",
+      "value": 46226
+    },
+    {
+      "source": "Resort Hotel",
+      "target": "Canceled",
+      "value": 11108
+    },
+    {
+      "source": "Resort Hotel",
+      "target": "Confirmed",
+      "value": 28937
+    }
+  ]
+}

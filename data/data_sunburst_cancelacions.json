@@ -1,0 +1,290 @@
+[
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "DEU",
+    "status": "Canceled",
+    "value": 1072,
+    "avg_adr": 119.2123,
+    "country_name": "Germany"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "DEU",
+    "status": "Confirmed",
+    "value": 5012,
+    "avg_adr": 106.398,
+    "country_name": "Germany"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "ESP",
+    "status": "Canceled",
+    "value": 1326,
+    "avg_adr": 125.8276,
+    "country_name": "Spain"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "ESP",
+    "status": "Confirmed",
+    "value": 3285,
+    "avg_adr": 109.8215,
+    "country_name": "Spain"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "FRA",
+    "status": "Canceled",
+    "value": 1723,
+    "avg_adr": 126.1469,
+    "country_name": "France"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "FRA",
+    "status": "Confirmed",
+    "value": 7081,
+    "avg_adr": 108.4949,
+    "country_name": "France"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "GBR",
+    "status": "Canceled",
+    "value": 1562,
+    "avg_adr": 123.3893,
+    "country_name": "Great Britain"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "GBR",
+    "status": "Confirmed",
+    "value": 3752,
+    "avg_adr": 112.166,
+    "country_name": "Great Britain"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "IRL",
+    "status": "Canceled",
+    "value": 400,
+    "avg_adr": 122.9484,
+    "country_name": "Ireland"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "IRL",
+    "status": "Confirmed",
+    "value": 809,
+    "avg_adr": 112.2275,
+    "country_name": "Ireland"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "ITA",
+    "status": "Canceled",
+    "value": 1253,
+    "avg_adr": 118.7027,
+    "country_name": "Italy"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "ITA",
+    "status": "Confirmed",
+    "value": 2054,
+    "avg_adr": 112.7622,
+    "country_name": "Italy"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "Others",
+    "status": "Canceled",
+    "value": 5685,
+    "avg_adr": 122.5025,
+    "country_name": "Others"
+  },
+  {
+    "origin": "International",
+    "hotel": "City Hotel",
+    "country": "Others",
+    "status": "Confirmed",
+    "value": 13355,
+    "avg_adr": 112.4501,
+    "country_name": "Others"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "DEU",
+    "status": "Canceled",
+    "value": 146,
+    "avg_adr": 126.0371,
+    "country_name": "Germany"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "DEU",
+    "status": "Confirmed",
+    "value": 1057,
+    "avg_adr": 76.8923,
+    "country_name": "Germany"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "ESP",
+    "status": "Canceled",
+    "value": 851,
+    "avg_adr": 153.4833,
+    "country_name": "Spain"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "ESP",
+    "status": "Confirmed",
+    "value": 3106,
+    "avg_adr": 110.8151,
+    "country_name": "Spain"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "FRA",
+    "status": "Canceled",
+    "value": 211,
+    "avg_adr": 130.0568,
+    "country_name": "France"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "FRA",
+    "status": "Confirmed",
+    "value": 1400,
+    "avg_adr": 91.8702,
+    "country_name": "France"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "GBR",
+    "status": "Canceled",
+    "value": 891,
+    "avg_adr": 108.3624,
+    "country_name": "Great Britain"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "GBR",
+    "status": "Confirmed",
+    "value": 5922,
+    "avg_adr": 76.7361,
+    "country_name": "Great Britain"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "IRL",
+    "status": "Canceled",
+    "value": 432,
+    "avg_adr": 95.8797,
+    "country_name": "Ireland"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "IRL",
+    "status": "Confirmed",
+    "value": 1734,
+    "avg_adr": 86.5093,
+    "country_name": "Ireland"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "ITA",
+    "status": "Canceled",
+    "value": 80,
+    "avg_adr": 136.4391,
+    "country_name": "Italy"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "ITA",
+    "status": "Confirmed",
+    "value": 379,
+    "avg_adr": 99.9099,
+    "country_name": "Italy"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "Others",
+    "status": "Canceled",
+    "value": 1073,
+    "avg_adr": 138.7198,
+    "country_name": "Others"
+  },
+  {
+    "origin": "International",
+    "hotel": "Resort Hotel",
+    "country": "Others",
+    "status": "Confirmed",
+    "value": 5147,
+    "avg_adr": 98.7524,
+    "country_name": "Others"
+  },
+  {
+    "origin": "Portugal",
+    "hotel": "City Hotel",
+    "country": "PRT",
+    "status": "Canceled",
+    "value": 20076,
+    "avg_adr": 92.6874,
+    "country_name": "Portugal"
+  },
+  {
+    "origin": "Portugal",
+    "hotel": "City Hotel",
+    "country": "PRT",
+    "status": "Confirmed",
+    "value": 10878,
+    "avg_adr": 90.1763,
+    "country_name": "Portugal"
+  },
+  {
+    "origin": "Portugal",
+    "hotel": "Resort Hotel",
+    "country": "PRT",
+    "status": "Canceled",
+    "value": 7424,
+    "avg_adr": 94.5905,
+    "country_name": "Portugal"
+  },
+  {
+    "origin": "Portugal",
+    "hotel": "Resort Hotel",
+    "country": "PRT",
+    "status": "Confirmed",
+    "value": 10192,
+    "avg_adr": 90.5209,
+    "country_name": "Portugal"
+  }
+]

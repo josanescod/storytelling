@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualització de dades PAC3</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <main>
+        <div id="container1" class="chart-wrapper">
+            <h2>El problema de les cancel·lacions: 37% de les reserves es cancel·len.</h2>
+            <div id="sankeyChart"></div>
+            <ul>
+                <li>Quasi 4 de cada 10 reserves es cancel·len</li>
+                <li>Els clients locals són els que més cancel·len</li>
+                <li>Les reserves d'hotels de ciutat pateixen més cancel·lacions que els ressorts.</li>
+            </ul>
+
+        </div>
+
+        <div id="container2" class="chart-wrapper">
+            <h2>Distribució de reserves per país i estat</h2>
+            <div id="treemapChart"></div>
+        </div>
+
+        <div id="container3" class="chart-wrapper">
+            <h2>Hi ha més risc de cancel·lació per als hotels de ciutat com Lisboa.</h2>
+            <div id="bubbleChart"></div>
+            <ul>
+                <li>Lisboa depèn més del client local.</li>
+                <li>L'Algarve atrau clients més internacionals (britànics i irlandesos) pateixen menys cancel·lacions.
+                </li>
+            </ul>
+        </div>
+
+        <div id="container4" class="chart-wrapper">
+            <h2>Recomanacions</h2>
+            <div id="sunburstChart"></div>
+            <ul>
+                <li>Aplicar polítiques més estrictes per a clients locals.</li>
+                <li>Diversificar atraient més turisme internacional.</li>
+            </ul>
+        </div>
+    </main>
+
+    <script src="./d3/d3.v7.js"></script>
+    <script src="./d3/d3-sankey.js"></script>
+    <script type="module" src="index.js"></script>
+
+    <div class="tooltip" id="tooltip"></div>
+</body>
+
+</html>

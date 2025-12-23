@@ -1,0 +1,354 @@
+[
+  {
+    "hotel": "City Hotel",
+    "country": "BEL",
+    "status": "Canceled",
+    "value": 415,
+    "avg_adr": 125.0683,
+    "cancel_rate": 21.9113
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "BEL",
+    "status": "Confirmed",
+    "value": 1479,
+    "avg_adr": 116.7499,
+    "cancel_rate": 21.9113
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "DEU",
+    "status": "Canceled",
+    "value": 1072,
+    "avg_adr": 119.2123,
+    "cancel_rate": 17.62
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "DEU",
+    "status": "Confirmed",
+    "value": 5012,
+    "avg_adr": 106.398,
+    "cancel_rate": 17.62
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "ESP",
+    "status": "Canceled",
+    "value": 1326,
+    "avg_adr": 125.8276,
+    "cancel_rate": 28.7573
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "ESP",
+    "status": "Confirmed",
+    "value": 3285,
+    "avg_adr": 109.8215,
+    "cancel_rate": 28.7573
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "FRA",
+    "status": "Canceled",
+    "value": 1723,
+    "avg_adr": 126.1469,
+    "cancel_rate": 19.5706
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "FRA",
+    "status": "Confirmed",
+    "value": 7081,
+    "avg_adr": 108.4949,
+    "cancel_rate": 19.5706
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "GBR",
+    "status": "Canceled",
+    "value": 1562,
+    "avg_adr": 123.3893,
+    "cancel_rate": 29.3941
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "GBR",
+    "status": "Confirmed",
+    "value": 3752,
+    "avg_adr": 112.166,
+    "cancel_rate": 29.3941
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "IRL",
+    "status": "Canceled",
+    "value": 400,
+    "avg_adr": 122.9484,
+    "cancel_rate": 33.0852
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "IRL",
+    "status": "Confirmed",
+    "value": 809,
+    "avg_adr": 112.2275,
+    "cancel_rate": 33.0852
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "ITA",
+    "status": "Canceled",
+    "value": 1253,
+    "avg_adr": 118.7027,
+    "cancel_rate": 37.8893
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "ITA",
+    "status": "Confirmed",
+    "value": 2054,
+    "avg_adr": 112.7622,
+    "cancel_rate": 37.8893
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "NLD",
+    "status": "Canceled",
+    "value": 331,
+    "avg_adr": 122.681,
+    "cancel_rate": 20.8176
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "NLD",
+    "status": "Confirmed",
+    "value": 1259,
+    "avg_adr": 113.9007,
+    "cancel_rate": 20.8176
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "Others",
+    "status": "Canceled",
+    "value": 4510,
+    "avg_adr": 121.4403,
+    "cancel_rate": 32.3576
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "Others",
+    "status": "Confirmed",
+    "value": 9428,
+    "avg_adr": 111.1714,
+    "cancel_rate": 32.3576
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "PRT",
+    "status": "Canceled",
+    "value": 20076,
+    "avg_adr": 92.6874,
+    "cancel_rate": 64.8575
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "PRT",
+    "status": "Confirmed",
+    "value": 10878,
+    "avg_adr": 90.1763,
+    "cancel_rate": 64.8575
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "USA",
+    "status": "Canceled",
+    "value": 429,
+    "avg_adr": 131.0496,
+    "cancel_rate": 26.5142
+  },
+  {
+    "hotel": "City Hotel",
+    "country": "USA",
+    "status": "Confirmed",
+    "value": 1189,
+    "avg_adr": 115.7049,
+    "cancel_rate": 26.5142
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "BEL",
+    "status": "Canceled",
+    "value": 59,
+    "avg_adr": 109.9629,
+    "cancel_rate": 13.1696
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "BEL",
+    "status": "Confirmed",
+    "value": 389,
+    "avg_adr": 91.4327,
+    "cancel_rate": 13.1696
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "DEU",
+    "status": "Canceled",
+    "value": 146,
+    "avg_adr": 126.0371,
+    "cancel_rate": 12.1363
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "DEU",
+    "status": "Confirmed",
+    "value": 1057,
+    "avg_adr": 76.8923,
+    "cancel_rate": 12.1363
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "ESP",
+    "status": "Canceled",
+    "value": 851,
+    "avg_adr": 153.4833,
+    "cancel_rate": 21.5062
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "ESP",
+    "status": "Confirmed",
+    "value": 3106,
+    "avg_adr": 110.8151,
+    "cancel_rate": 21.5062
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "FRA",
+    "status": "Canceled",
+    "value": 211,
+    "avg_adr": 130.0568,
+    "cancel_rate": 13.0975
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "FRA",
+    "status": "Confirmed",
+    "value": 1400,
+    "avg_adr": 91.8702,
+    "cancel_rate": 13.0975
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "GBR",
+    "status": "Canceled",
+    "value": 891,
+    "avg_adr": 108.3624,
+    "cancel_rate": 13.0779
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "GBR",
+    "status": "Confirmed",
+    "value": 5922,
+    "avg_adr": 76.7361,
+    "cancel_rate": 13.0779
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "IRL",
+    "status": "Canceled",
+    "value": 432,
+    "avg_adr": 95.8797,
+    "cancel_rate": 19.9446
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "IRL",
+    "status": "Confirmed",
+    "value": 1734,
+    "avg_adr": 86.5093,
+    "cancel_rate": 19.9446
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "ITA",
+    "status": "Canceled",
+    "value": 80,
+    "avg_adr": 136.4391,
+    "cancel_rate": 17.4292
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "ITA",
+    "status": "Confirmed",
+    "value": 379,
+    "avg_adr": 99.9099,
+    "cancel_rate": 17.4292
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "NLD",
+    "status": "Canceled",
+    "value": 56,
+    "avg_adr": 116.0959,
+    "cancel_rate": 10.8949
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "NLD",
+    "status": "Confirmed",
+    "value": 458,
+    "avg_adr": 80.5723,
+    "cancel_rate": 10.8949
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "Others",
+    "status": "Canceled",
+    "value": 886,
+    "avg_adr": 140.0106,
+    "cancel_rate": 18.5394
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "Others",
+    "status": "Confirmed",
+    "value": 3893,
+    "avg_adr": 98.509,
+    "cancel_rate": 18.5394
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "PRT",
+    "status": "Canceled",
+    "value": 7424,
+    "avg_adr": 94.5905,
+    "cancel_rate": 42.1435
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "PRT",
+    "status": "Confirmed",
+    "value": 10192,
+    "avg_adr": 90.5209,
+    "cancel_rate": 42.1435
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "USA",
+    "status": "Canceled",
+    "value": 72,
+    "avg_adr": 163.9963,
+    "cancel_rate": 15.0313
+  },
+  {
+    "hotel": "Resort Hotel",
+    "country": "USA",
+    "status": "Confirmed",
+    "value": 407,
+    "avg_adr": 128.5349,
+    "cancel_rate": 15.0313
+  }
+]
